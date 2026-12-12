@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>About Threat Watch: sources and data</title>
+<script src="theme.js?v=369ef35c"></script>
+<link rel="stylesheet" href="styles.css?v=32032d18">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 3.8 9.3 9 10 5.2-.7 9-5 9-10V6l-9-4Z"/><path class="eye" d="M7 12.5s2-3.5 5-3.5 5 3.5 5 3.5-2 3.5-5 3.5-5-3.5-5-3.5Z"/><circle class="pupil" cx="12" cy="12.5" r="1.6"/></svg>
+    <div>
+      <h1>About Threat Watch</h1>
+      <p class="sub" id="about-fresh">Sources, what is used from each, and how labels are set</p>
+    </div>
+  </div>
+  <div class="controls"><a class="nav" href="./">← Back to dashboard</a></div>
+</header>
+
+<main class="about">
+  <p class="error" id="load-error" hidden></p>
+
+  <section class="panel">
+    <h2>In short</h2>
+    <p>A collector job fetches each source on a schedule and stores the results in a database.
+      An AI model (named below) reads new news items once each and writes the attack explainers. The page you see only reads pre-built results, so opening it never contacts a source or the AI model.</p>
+    <dl id="summary"></dl>
+  </section>
+
+  <section class="panel">
+    <h2>Sources</h2>
+    <p>Counts and last-checked times come from the live database.</p>
+    <div class="table-wrap">
+      <table class="kev">
+        <thead><tr><th>Source</th><th>Type</th><th class="wide">What is used and shown</th><th>Stored</th><th>Last checked</th></tr></thead>
+        <tbody id="sources"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>How the labels are set</h2>
+    <p>The AI model only describes what each source says. It never picks the label. Code applies these rules:</p>
+    <ul>
+      <li><span class="badge confirmed">Confirmed</span> the affected organisation or an official body (government, regulator, CERT, police) is quoted confirming it, or the entry comes from CISA KEV or CERT-In.</li>
+      <li><span class="badge reported">Reported</span> credible press or researchers report it, but no statement from the victim or an official is quoted.</li>
+      <li><span class="badge unverified">Unverified</span> only the attacker's claim (for example a leak-site post) is reported.</li>
+    </ul>
+    <p>Checks on the model's output:</p>
+    <ul>
+      <li>To count as a statement, the model must copy a quote that exists word for word in the source text and reads like a statement. If not, the item is downgraded to Reported.</li>
+      <li>Descriptions such as "a hacking group" or "a major retailer" are not kept as actor or victim names.</li>
+      <li>Several outlets covering the same victim and type of event within 14 days are merged into one item that keeps every source link. Coverage from more outlets does not raise the label by itself.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Time windows and refresh</h2>
+    <dl id="schedule"></dl>
+    <h3>Limits of each window</h3>
+    <ul>
+      <li><b>Last 24 hours:</b> rankings rest on very few items and ties are common. KEV and CERT-In give a date without a time, so this window means "dated today or yesterday (UTC)". Early in the day in India it can look nearly empty.</li>
+      <li><b>Last 30 days:</b> news feeds hold only their newest stories, so older days cannot be filled in afterwards. Until 30 days after collection began, the page says how many days it really covers.</li>
+      <li>Times are in UTC. Rankings are worked out once per collector run, not each time the page opens.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Categories the model chooses from</h2>
+    <h3>Industries</h3>
+    <ul class="tags" id="industries"></ul>
+    <h3>Attack types</h3>
+    <ul class="tags" id="types"></ul>
+  </section>
+
+  <section class="panel">
+    <h2>Limits and use</h2>
+    <ul>
+      <li>Attack summaries and the industry and country summaries are written by a local AI model. No person has reviewed them. Follow the source links before acting, and review anything before it goes to a client.</li>
+      <li>The model can get details wrong, such as the victim's country or whether something was a real attack. Every item links to its sources so you can check.</li>
+      <li>News articles are linked, not copied. Article text is used only as input to the model and is never stored or shown.</li>
+      <li>Full articles are read only from outlets whose terms do not ban automated reading, and only where the site's robots.txt allows it. The other outlets are used through their feed's headline and teaser only (see the sources table).</li>
+      <li>CERT-In notes show the title, severity, software and CVE IDs, with a link to the official note. Their overview text is not copied.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>References</h2>
+    <ul id="refs"></ul>
+  </section>
+</main>
+<footer class="foot">Threat Watch <span id="ver"></span> · runs locally · nothing is sent to an outside AI service.</footer>
+<script src="config.js?v=4c6ec75d"></script>
+<script src="about.js?v=a0d02b5c"></script>
+</body>
+</html>

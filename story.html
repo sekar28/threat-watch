@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>How this exploit works · Threat Watch</title>
+<script src="theme.js?v=369ef35c"></script>
+<link rel="stylesheet" href="styles.css?v=32032d18">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 3.8 9.3 9 10 5.2-.7 9-5 9-10V6l-9-4Z"/><path class="eye" d="M7 12.5s2-3.5 5-3.5 5 3.5 5 3.5-2 3.5-5 3.5-5-3.5-5-3.5Z"/><circle class="pupil" cx="12" cy="12.5" r="1.6"/></svg>
+    <div>
+      <h1 id="st-title">How this exploit works</h1>
+      <p class="sub" id="st-sub">Exploited vulnerability explainer</p>
+    </div>
+  </div>
+  <div class="controls"><a class="nav" href="./">← Back to dashboard</a></div>
+</header>
+
+<main class="story">
+  <p class="error" id="load-error" hidden></p>
+
+  <section class="panel st-head" id="st-head" hidden>
+    <div class="st-tags" id="st-tags"></div>
+    <h2 id="st-headline"></h2>
+    <p class="st-summary" id="st-summary"></p>
+  </section>
+
+  <section class="panel" id="st-anim-panel" hidden>
+    <h2>Animated walkthrough</h2>
+    <div class="st-anim" id="st-anim"></div>
+  </section>
+
+  <section class="panel" id="st-flow-panel" hidden>
+    <h2>How the attack works</h2>
+    <ol class="st-flow" id="st-flow"></ol>
+  </section>
+
+  <section class="panel" id="st-watch-panel" hidden>
+    <h2>What to watch</h2>
+    <p class="st-cap" id="st-watch-cap"></p>
+    <div class="st-table-wrap">
+      <table class="st-table st-watch">
+        <thead><tr><th>Signal</th><th>Where to look</th><th>What is unusual</th></tr></thead>
+        <tbody id="st-watch"></tbody>
+      </table>
+    </div>
+    <details class="st-do" id="st-do" hidden>
+      <summary>What to do</summary>
+      <ul id="st-fix"></ul>
+    </details>
+  </section>
+
+  <section class="panel" id="st-src-panel" hidden>
+    <h2>Sources &amp; indicators</h2>
+    <div class="st-table-wrap">
+      <table class="st-table st-ioc" id="st-ioc-table" hidden>
+        <thead><tr><th>Indicator</th><th>Type</th><th>Seen</th><th>Source</th></tr></thead>
+        <tbody id="st-ioc"></tbody>
+      </table>
+    </div>
+    <p class="notice" id="st-ioc-note"></p>
+    <div class="st-table-wrap">
+      <table class="st-table st-src">
+        <thead><tr><th>Source</th><th>Link</th></tr></thead>
+        <tbody id="st-links"></tbody>
+      </table>
+    </div>
+    <p class="notice" id="st-note"></p>
+  </section>
+
+  <section class="panel" id="st-poster-panel" hidden>
+    <h2>Shareable image</h2>
+    <a id="st-poster-link" target="_blank" rel="noopener"><img id="st-poster" class="st-poster" alt=""></a>
+    <p class="muted-note"><a id="st-poster-dl" download>Download the image (SVG)</a></p>
+  </section>
+</main>
+<script src="config.js?v=4c6ec75d"></script>
+<script src="detect.js?v=8b5949cc"></script>
+<script src="story-anim.js?v=8f1f9eaf"></script>
+<script src="story-scenes.js?v=b4ec0359"></script>
+<script src="story.js?v=6e7b86aa"></script>
+</body>
+</html>

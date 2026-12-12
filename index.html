@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<title>Threat Watch</title>
+<script src="theme.js?v=369ef35c"></script>
+<link rel="stylesheet" href="styles.css?v=32032d18">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 3.8 9.3 9 10 5.2-.7 9-5 9-10V6l-9-4Z"/><path class="eye" d="M7 12.5s2-3.5 5-3.5 5 3.5 5 3.5-2 3.5-5 3.5-5-3.5-5-3.5Z"/><circle class="pupil" cx="12" cy="12.5" r="1.6"/></svg>
+    <div>
+      <h1>Threat Watch</h1>
+      <p class="sub" id="freshness">Loading data…</p>
+    </div>
+  </div>
+  <div class="controls"><a class="nav" href="https://sekar28.github.io/sekar-voyage/">← Sekar's Voyage</a>
+    <div class="seg" role="radiogroup" aria-label="Time window" id="window">
+      <button type="button" role="radio" data-win="1" aria-checked="false">24 hours</button>
+      <button type="button" role="radio" data-win="7" aria-checked="true">7 days</button>
+      <button type="button" role="radio" data-win="30" aria-checked="false">30 days</button>
+    </div>
+    <button type="button" class="nav icon" id="theme" aria-label="Switch to light theme" title="Switch theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+    <a class="nav" href="about.html">About &amp; sources</a>
+  </div>
+</header>
+
+<main id="board">
+  <p class="error" id="load-error" hidden></p>
+
+  <!-- Last 24 hours: exploited now, critical CVEs with a vendor fix, company news. Hidden when there is nothing. -->
+  <section class="hl" id="highlights" aria-labelledby="hl-title" hidden>
+    <div class="hl-head">
+      <h2 id="hl-title">Last 24 hours</h2>
+      <p class="hint" id="hl-hint"></p>
+      <button type="button" class="ghost" id="hl-toggle" aria-expanded="true" aria-controls="hl-body">Hide</button>
+    </div>
+    <div class="hl-cols" id="hl-body">
+      <div class="hl-col"><h3>Exploited now</h3><ol class="hl-list" id="hl-exploited"></ol></div>
+      <div class="hl-col"><h3>Critical, vendor fix out</h3><ol class="hl-list" id="hl-cves"></ol></div>
+      <div class="hl-col"><h3>Company news</h3><ol class="hl-list" id="hl-company"></ol></div>
+    </div>
+  </section>
+
+  <!-- Vendors with the most exploited vulnerabilities, as a slowly moving strip of bars. Hover or focus stops it. -->
+  <section class="vstrip" id="vendor-strip" aria-labelledby="vs-title" hidden>
+    <div class="vs-head"><h2 id="vs-title">Most-exploited vendors</h2><p class="hint" id="vendors-hint"></p></div>
+    <div class="vs-window"><ol class="vs-track" id="vendor-track"></ol></div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Dashboard sections">
+    <button type="button" role="tab" id="tab-threats" aria-controls="view-threats" aria-selected="true" data-view="threats">Threats</button>
+    <button type="button" role="tab" id="tab-company" aria-controls="view-company" aria-selected="false" data-view="company" tabindex="-1">Company news</button>
+  </div>
+
+  <div class="view" id="view-threats" role="tabpanel" aria-labelledby="tab-threats">
+
+  <!-- Instrument readout for the chosen window: posture cells + a 14-day KEV sparkline. -->
+  <section class="pulse statusbar" aria-labelledby="sb-title">
+    <h2 id="sb-title" class="sr-only">Threat posture</h2>
+    <div class="sb-grid" id="sb-grid"></div>
+    <div class="sb-spark" id="sb-spark" hidden>
+      <div class="sb-smeta"><span class="sb-k">KEV added / day · 14d</span><span class="sb-sv" id="spark-v"></span></div>
+      <svg class="spark-svg" id="spark-svg" viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+    <p class="notice" id="coverage-note" hidden></p>
+  </section>
+
+  <!-- Numbers first: attacks by country on a world map, industries beside it. -->
+  <div class="stats">
+    <section class="panel map-panel">
+      <header class="panel-head"><div><h2>Country watch</h2><p class="hint" id="country-hint">Cyberattacks by victim country</p></div></header>
+      <div class="map" id="country-map"><p class="empty">Loading the map…</p></div>
+      <div class="map-tip" id="map-tip" role="tooltip" hidden></div>
+      <p class="map-extra" id="country-extra" hidden></p>
+    </section>
+    <section class="panel">
+      <header class="panel-head"><div><h2>Most-affected industries</h2><p class="hint" id="industry-hint">Cyberattacks in the window</p></div></header>
+      <ol class="ranking" id="industry-list"><li class="empty">No ranking yet.</li></ol>
+    </section>
+  </div>
+
+  <p class="filter-bar" id="filter-bar" hidden></p>
+
+  <!-- Details: three independent columns, so a short list never leaves a gap under it. -->
+  <div class="columns">
+    <div class="col">
+    <section class="panel" id="kev-panel" aria-labelledby="kev-title">
+      <header class="panel-head">
+        <div>
+          <h2 id="kev-title">Newly exploited vulnerabilities</h2>
+          <p class="hint" id="kev-hint">Newest first, from the CISA Known Exploited Vulnerabilities list</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="ghost" id="watch-btn" aria-expanded="false" aria-controls="watch-row">Watchlist</button>
+          <button type="button" class="ghost" id="kev-csv">Export CSV</button>
+        </div>
+      </header>
+      <div class="watch-row" id="watch-row" hidden>
+        <label for="watch-in">Vendors or products you look after, separated by commas. Kept in this browser only.</label>
+        <div class="watch-edit">
+          <input type="text" id="watch-in" placeholder="Microsoft, Fortinet, Citrix NetScaler" autocomplete="off">
+          <button type="button" class="ghost" id="watch-save">Save</button>
+        </div>
+      </div>
+      <div class="filters" role="search">
+        <input type="search" id="q" placeholder="Search all entries: CVE, vendor, product or flaw nickname" aria-label="Search all known exploited vulnerabilities" autocomplete="off">
+        <label class="check"><input type="checkbox" id="ransom"> Used in ransomware</label>
+        <label class="check" id="watch-only-l" hidden><input type="checkbox" id="watch-only"> Watched only</label>
+      </div>
+      <ol class="feed" id="kev-list" aria-live="polite"></ol>
+      <div class="feed-foot"><span class="count" id="kev-count"></span><button type="button" class="ghost" id="more" hidden>Show 10 more</button></div>
+    </section>
+    <section class="panel" id="certin-panel">
+      <header class="panel-head"><div><h2>CERT-In notes</h2><p class="hint" id="certin-count">Official advisories from India's CERT</p></div></header>
+      <ol class="feed compact" id="certin-list"><li class="empty">Loading…</li></ol>
+    </section>
+    </div>
+    <div class="col">
+    <section class="panel" id="attack-panel" aria-labelledby="attacks-title">
+      <header class="panel-head">
+        <div>
+          <h2 id="attacks-title">Latest attacks</h2>
+          <p class="hint" id="attacks-hint">Newest first. Tagged by an AI model; the label is set by rules from what each source states</p>
+        </div>
+        <div class="head-actions"><button type="button" class="ghost" id="attack-csv">Export CSV</button></div>
+      </header>
+      <div class="filters" role="search">
+        <input type="search" id="aq" placeholder="Victim, actor, type, country or industry" aria-label="Search attacks" autocomplete="off">
+        <div class="seg small" role="radiogroup" aria-label="Label" id="astatus">
+          <button type="button" role="radio" data-v="" aria-checked="true">All</button>
+          <button type="button" role="radio" data-v="confirmed" aria-checked="false">Confirmed</button>
+          <button type="button" role="radio" data-v="reported" aria-checked="false">Reported</button>
+          <button type="button" role="radio" data-v="unverified" aria-checked="false">Claimed</button>
+        </div>
+      </div>
+      <ol class="feed" id="attack-list" aria-live="polite"></ol>
+      <div class="feed-foot"><span class="count" id="attacks-count"></span><button type="button" class="ghost" id="amore" hidden>Show 10 more</button></div>
+    </section>
+    <section class="panel" id="gov-panel">
+      <header class="panel-head"><div><h2>Government and infrastructure</h2><p class="hint">National announcements and physical damage to digital infrastructure</p></div></header>
+      <h3 class="sub-h">National announcements</h3>
+      <ul class="events" id="announce-list"><li class="empty">None in the collected news.</li></ul>
+      <h3 class="sub-h">Physical damage</h3>
+      <ul class="events" id="physical-list"><li class="empty">None in the collected news.</li></ul>
+    </section>
+    </div>
+    <div class="col">
+    <section class="panel" id="cve-panel" aria-labelledby="cve-title">
+      <header class="panel-head">
+        <div>
+          <h2 id="cve-title">Newly published CVEs</h2>
+          <p class="hint" id="cve-hint">Newest first, from the National Vulnerability Database (NVD)</p>
+        </div>
+        <div class="head-actions"><button type="button" class="ghost" id="cve-csv">Export CSV</button></div>
+      </header>
+      <div class="filters" role="search">
+        <input type="search" id="cq" placeholder="CVE, vendor, product or words" aria-label="Search newly published CVEs" autocomplete="off">
+        <div class="seg small" role="radiogroup" aria-label="Severity" id="csev">
+          <button type="button" role="radio" data-v="critical" aria-checked="false">Critical</button>
+          <button type="button" role="radio" data-v="high" aria-checked="true">High and up</button>
+          <button type="button" role="radio" data-v="" aria-checked="false">All</button>
+        </div>
+        <div class="seg small" role="radiogroup" aria-label="Order" id="csort">
+          <button type="button" role="radio" data-v="new" aria-checked="true">Newest</button>
+          <button type="button" role="radio" data-v="epss" aria-checked="false" title="Highest EPSS score first: the chance of exploitation in the next 30 days">Most likely exploited</button>
+        </div>
+      </div>
+      <ol class="feed" id="cve-list" aria-live="polite"></ol>
+      <div class="feed-foot"><span class="count" id="cve-count"></span><button type="button" class="ghost" id="cmore" hidden>Show 10 more</button></div>
+    </section>
+    </div>
+  </div>
+  </div>
+
+  <div class="view" id="view-company" role="tabpanel" aria-labelledby="tab-company" hidden>
+    <section class="panel" id="company-panel" aria-labelledby="company-title">
+      <header class="panel-head">
+        <div>
+          <h2 id="company-title">Company news</h2>
+          <p class="hint" id="company-hint">Layoffs, mergers and acquisitions, and leadership changes at security vendors, big tech, IT services firms and major Indian companies</p>
+        </div>
+        <div class="head-actions"><button type="button" class="ghost" id="company-csv">Export CSV</button></div>
+      </header>
+      <div class="filters" role="search">
+        <input type="search" id="coq" placeholder="Company or words" aria-label="Search company news" autocomplete="off">
+        <div class="seg small" role="radiogroup" aria-label="Kind of news" id="ckind">
+          <button type="button" role="radio" data-v="" aria-checked="true">All</button>
+          <button type="button" role="radio" data-v="layoffs" aria-checked="false">Layoffs</button>
+          <button type="button" role="radio" data-v="merger" aria-checked="false" title="Mergers, acquisitions and sales of businesses">Mergers</button>
+          <button type="button" role="radio" data-v="leadership" aria-checked="false">Leadership</button>
+        </div>
+        <div class="seg small" role="radiogroup" aria-label="Kind of company" id="cgroup">
+          <button type="button" role="radio" data-v="" aria-checked="true">All</button>
+          <button type="button" role="radio" data-v="security" aria-checked="false">Security vendors</button>
+          <button type="button" role="radio" data-v="big_tech" aria-checked="false">Big tech</button>
+          <button type="button" role="radio" data-v="it_services" aria-checked="false">IT services</button>
+          <button type="button" role="radio" data-v="india" aria-checked="false" title="Indian companies, IT services included">India</button>
+        </div>
+      </div>
+      <ol class="feed" id="company-list" aria-live="polite"></ol>
+      <div class="feed-foot"><span class="count" id="company-count"></span><button type="button" class="ghost" id="comore" hidden>Show 10 more</button></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot"><a href="about.html">Sources and how labels are set</a>. KEV data: CISA, public domain. This product uses the NVD API but is not endorsed or certified by the NVD. CERT-In notes link to the official pages. Attack summaries are written by an AI model from the linked articles and have not been reviewed by a person; follow the source links before acting on them.</footer>
+<script src="config.js?v=4c6ec75d"></script>
+<script src="app.js?v=c94d28a4"></script>
+</body>
+</html>
